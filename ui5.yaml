@@ -1,30 +1,31 @@
-specVersion: '1.0'
+specVersion: "3.1"
 metadata:
-  name: ZTrafficViolation
+  name: fleet.ztrafficviolation
 type: application
-resources:
-  configuration:
-    propertiesFileSourceEncoding: UTF-8
-builder:
-  customTasks:
-    - name: webide-extension-task-updateManifestJson
-      beforeTask: generateManifestBundle
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
       configuration:
-        appFolder: webapp
-        destDir: dist
-    - name: webide-extension-task-updateNeoApp
-      afterTask: generateVersionInfo
+        ignoreCertError: false
+        backend:
+          - path: /sap
+            url: http://93.112.9.44:8060/
+            client: "786"
+            destination: DEV_BRN_786
+        ui5:
+          path:
+            - /resources
+            - /test-resources
+          url: https://ui5.sap.com
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
       configuration:
-        destDir: dist
-        appFolder: webapp
-        nameSpace: Fleet
-    - name: webide-extension-task-lint
-      afterTask: webide-extension-task-updateNeoApp
+        port: 35729
+        path: webapp
+        delay: 300
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
       configuration:
-        destDir: dist
-        appFolder: webapp
-        nameSpace:  Fleet
-    - name: webide-extension-task-resources
-      afterTask: webide-extension-task-lint
-      configuration:
-        nameSpace: Fleet
+        component: Fleet.ZTrafficViolation
+        ui5Theme: sap_fiori_3
